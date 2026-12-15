@@ -40,3 +40,4 @@ jobs:
           else
             gh release create v2.0.1 session-sync-v2.0.1.zip --title "Session Sync 2.0.1" --notes "Extract the ZIP and load the extracted folder (the one containing manifest.json) from chrome://extensions or edge://extensions."
           fi
+          gh release edit v2.0.1 --notes "Extract the ZIP and load the extracted folder (the one containing manifest.json) from chrome://extensions or edge://extensions."
