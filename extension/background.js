@@ -64,6 +64,29 @@ function storageStateFrom(entries) {
   };
 }
 
+function cookieStateFromDocument(entries) {
+  const groups = groupAuthEntries(entries || []);
+  for (const group of groups) {
+    const whole = group.find(item => item.index === null);
+    const chunks = group.filter(item => item.index !== null).sort((a,b)=>a.index-b.index);
+    if (whole && chunks.length) continue;
+    if (!whole && (!chunks.length || chunks.some((item,index) => item.index !== index))) continue;
+    const selected = whole ? [whole] : chunks;
+    const joined = selected.map(item=>item.value).join("");
+    let decoded = joined;
+    try { decoded = decodeURIComponent(joined); } catch {}
+    try { parseSessionValue(decoded); } catch { continue; }
+    return {
+      cookies: selected.map(item=>({
+        name:item.name,value:item.value,domain:".xn--b20bo9bgx6cnga.com",
+        path:"/",expires:-1,httpOnly:false,secure:true,sameSite:"Lax"
+      })),
+      origins:[]
+    };
+  }
+  return null;
+}
+
 function cookieStateFrom(cookies) {
   const groups = groupAuthEntries(cookies.map(cookie => ({ name: cookie.name, value: cookie.value, cookie })));
   for (const group of groups) {
@@ -121,14 +144,24 @@ async function readSession() {
     trace.push(stage("03_SESSION_PARSE", "SKIPPED", "Local/Session Storage에서 인증 키를 찾지 못함"));
   }
 
-  trace.push(stage("04_COOKIE_SCAN", "RUNNING", "도메인 및 URL 기준 쿠키 조회"));
+  trace.push(stage("04_COOKIE_SCAN", "RUNNING", "페이지 document.cookie와 브라우저 쿠키 저장소 조회"));
+  const pageCookieState = cookieStateFromDocument(page?.documentCookies || []);
+  if (pageCookieState) {
+    trace[3] = stage("04_COOKIE_SCAN", "SUCCESS", "페이지에서 Supabase 인증 쿠키 " + pageCookieState.cookies.length + "개 확인 (document.cookie)");
+    trace.push(stage("05_SESSION_PARSE", "SUCCESS", "인증 쿠키 조각 병합 및 Supabase 세션 구조 검증 통과"));
+    return { state: pageCookieState, trace, diagnostics: {
+      storage: page?.diagnostics || {},
+      cookieNames: (page?.documentCookies || []).map(c=>c.name),
+      cookieSource: "document.cookie"
+    }};
+  }
   let cookies = [];
   try {
     const byUrl = await chrome.cookies.getAll({ url: ORIGIN });
     const byDomain = await chrome.cookies.getAll({ domain: "xn--b20bo9bgx6cnga.com" });
     const map = new Map([...byUrl, ...byDomain].map(cookie => [cookie.name + "|" + cookie.domain + "|" + cookie.path, cookie]));
     cookies = [...map.values()];
-    trace[3] = stage("04_COOKIE_SCAN", "SUCCESS", "쿠키 " + cookies.length + "개 조회");
+    trace[3] = stage("04_COOKIE_SCAN", "SUCCESS", "브라우저 쿠키 API에서 " + cookies.length + "개 조회 (페이지 쿠키에서 세션 미확인)");
   } catch (error) {
     trace[3] = stage("04_COOKIE_SCAN", "FAILED", "쿠키 API 오류: " + (error?.message || "unknown"));
   }
