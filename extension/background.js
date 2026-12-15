@@ -109,7 +109,7 @@ async function readStableSession() {
   let lastError;
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
-      const cookies = await chrome.cookies.getAll({ url: ORIGIN });
+      const cookies = await chrome.cookies.getAll({ domain: "xn--b20bo9bgx6cnga.com" });
       return sessionFrom(cookies);
     } catch (error) {
       lastError = error;
