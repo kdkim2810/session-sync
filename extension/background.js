@@ -238,9 +238,12 @@ async function sync() {
     trace.push(stage("08_ENCRYPT","RUNNING","libsodium sealed-box 암호화"));
     const sodiumApi=await loadSodium();
     const sealed=sodiumApi.crypto_box_seal(new TextEncoder().encode(serialized),sodiumApi.from_base64(key.key,sodiumApi.base64_variants.ORIGINAL));
-    trace[trace.length-1]=stage("08_ENCRYPT","SUCCESS","암호화 완료(평문 미전송)");
+    const encryptedValue=sodiumApi.to_base64(sealed,sodiumApi.base64_variants.ORIGINAL);
+    if(!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{4})$/.test(encryptedValue))
+      throw new Error("암호문 Base64 형식 검증 실패(표준 Base64로 변환되지 않음)");
+    trace[trace.length-1]=stage("08_ENCRYPT","SUCCESS","GitHub 호환 표준 Base64 암호화 완료(평문 미전송)");
     trace.push(stage("09_SECRET_PUT","RUNNING","HAPPY_STORAGE_STATE_RAW 갱신 요청"));
-    await githubApi("/repos/"+OWNER+"/"+REPO+"/actions/secrets/"+SECRET,token,{method:"PUT",body:JSON.stringify({encrypted_value:sodiumApi.to_base64(sealed),key_id:key.key_id})});
+    await githubApi("/repos/"+OWNER+"/"+REPO+"/actions/secrets/"+SECRET,token,{method:"PUT",body:JSON.stringify({encrypted_value:encryptedValue,key_id:key.key_id})});
     trace[trace.length-1]=stage("09_SECRET_PUT","SUCCESS","GitHub가 Secret 갱신 요청을 수락(HTTP 204)");
     await chrome.storage.local.set({lastDigest:digest,lastSyncAt:Date.now(),lastSyncStatus:"success",lastTrace:trace,lastDiagnostics:result.diagnostics||{}});
     trace.push(stage("10_COMPLETE","SUCCESS","Secret 갱신 완료"));
