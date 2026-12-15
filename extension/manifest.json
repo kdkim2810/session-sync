@@ -5,7 +5,7 @@
   "description": "Synchronizes a signed-in browser session to a GitHub Actions secret.",
   "permissions": ["cookies", "storage", "alarms"],
   "host_permissions": [
-    "https://www.xn--b20bo9bgx6cnga.com/*",
+    "https://*.xn--b20bo9bgx6cnga.com/*",
     "https://api.github.com/*"
   ],
   "background": {
