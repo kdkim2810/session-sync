@@ -180,12 +180,14 @@ async function sync() {
   if(running) return {ok:false,message:"이미 동기화 중입니다."};
   running=true;
   const trace=[];
+  let diagnostics={};
   try {
     trace.push(stage("00_PAT", "RUNNING", "저장된 GitHub PAT 확인"));
     const token=await getToken();
     if(!token) throw Object.assign(new Error("저장된 PAT가 없습니다. 확장 프로그램 저장소가 초기화됐을 수 있습니다."),{trace:[stage("00_PAT","FAILED","PAT 미저장")]});
     trace[0]=stage("00_PAT","SUCCESS","PAT 저장 확인(값은 표시하지 않음)");
     const result=await readSession();
+    diagnostics=result.diagnostics||{};
     trace.push(...result.trace);
     trace.push(stage("06_SERIALIZE", "SUCCESS", "Playwright storageState 직렬화 완료"));
     const serialized=JSON.stringify(result.state);
@@ -212,10 +214,13 @@ async function sync() {
     await chrome.storage.local.set({lastTrace:trace});
     return {ok:true,message:"동기화 성공: inven-auto Secret 갱신 완료",trace};
   } catch(error) {
-    const finalTrace=error?.trace ? [...trace,...error.trace] : trace;
+    const finalTrace=error?.trace ? [...trace,...error.trace] : [...trace];
+    const active=[...finalTrace].reverse().find(item=>item.status==="RUNNING");
+    if(active){active.status="FAILED";active.detail=error?.message||"처리 중 오류";}
     if(!finalTrace.some(item=>item.status==="FAILED")) finalTrace.push(stage("ERROR","FAILED",error?.message||"알 수 없는 오류"));
-    await chrome.storage.local.set({lastSyncAt:Date.now(),lastSyncStatus:"error",lastSyncError:error?.message||"알 수 없는 오류",lastTrace:finalTrace,lastDiagnostics:error?.diagnostics||{}});
-    return {ok:false,message:error?.message||"알 수 없는 오류",trace:finalTrace,diagnostics:error?.diagnostics||{}};
+    const safeDiagnostics=error?.diagnostics||diagnostics;
+    await chrome.storage.local.set({lastSyncAt:Date.now(),lastSyncStatus:"error",lastSyncError:error?.message||"알 수 없는 오류",lastTrace:finalTrace,lastDiagnostics:safeDiagnostics});
+    return {ok:false,message:error?.message||"알 수 없는 오류",trace:finalTrace,diagnostics:safeDiagnostics};
   } finally {running=false;}
 }
 
