@@ -23,21 +23,21 @@ jobs:
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
-          name: session-sync-v2.0.1
+          name: session-sync-v2.0.2
           path: extension/dist/
           if-no-files-found: error
           retention-days: 30
       - name: Package public download
         working-directory: extension
-        run: cd dist && zip -r ../session-sync-v2.0.1.zip .
+        run: cd dist && zip -r ../session-sync-v2.0.2.zip .
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: extension
         run: |
-          if gh release view v2.0.1 >/dev/null 2>&1; then
-            gh release upload v2.0.1 session-sync-v2.0.1.zip --clobber
+          if gh release view v2.0.2 >/dev/null 2>&1; then
+            gh release upload v2.0.2 session-sync-v2.0.2.zip --clobber
           else
-            gh release create v2.0.1 session-sync-v2.0.1.zip --title "Session Sync 2.0.1" --notes "Extract the ZIP and load the extracted folder (the one containing manifest.json) from chrome://extensions or edge://extensions."
+            gh release create v2.0.2 session-sync-v2.0.2.zip --title "Session Sync 2.0.2" --notes "Extract the ZIP and load the extracted folder (the one containing manifest.json) from chrome://extensions or edge://extensions."
           fi
-          gh release edit v2.0.1 --notes "Extract the ZIP and load the extracted folder (the one containing manifest.json) from chrome://extensions or edge://extensions."
+          gh release edit v2.0.2 --notes "Extract the ZIP and load the extracted folder (the one containing manifest.json) from chrome://extensions or edge://extensions."
