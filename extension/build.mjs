@@ -14,7 +14,7 @@ await build({
   outfile: out + "/background.js"
 });
 
-for (const file of ["manifest.json", "popup.html", "popup.js"]) {
+for (const file of ["manifest.json", "popup.html", "popup.js", "content.js"]) {
   await cp(file, out + "/" + file);
 }
 
