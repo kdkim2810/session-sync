@@ -1,3 +1,5 @@
+import sodium from "libsodium-wrappers-sumo";
+
 'use strict';
 
 const ORIGIN = "https://www.xn--b20bo9bgx6cnga.com";
@@ -96,9 +98,8 @@ async function connect(token) {
 async function loadSodium() {
   if (!sodiumPromise) {
     sodiumPromise = (async () => {
-      importScripts("libsodium-sumo.js");
-      await self.sodium.ready;
-      return self.sodium;
+      await sodium.ready;
+      return sodium;
     })();
   }
   return sodiumPromise;
