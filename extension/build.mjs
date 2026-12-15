@@ -18,13 +18,4 @@ for (const file of ["manifest.json", "popup.html", "popup.js"]) {
   await cp(file, out + "/" + file);
 }
 
-await cp(
-  "node_modules/libsodium-wrappers-sumo/dist/browsers-sumo/libsodium-sumo.js",
-  out + "/libsodium-sumo.js"
-);
-await cp(
-  "node_modules/libsodium-wrappers-sumo/dist/browsers-sumo/libsodium-sumo.wasm",
-  out + "/libsodium-sumo.wasm"
-);
-
 console.log("Built extension into", out);
