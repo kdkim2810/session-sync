@@ -1,6 +1,6 @@
 'use strict';
 
-const AUTH_KEY = /^sb-[a-z0-9-]+-auth-token(?:\\.\\d+)?$/i;
+const AUTH_KEY = /^sb-[a-z0-9-]+-auth-token(?:\.\d+)?$/i;
 let lastFingerprint = "";
 
 function scanStorage(storage, label) {
