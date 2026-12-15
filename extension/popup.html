@@ -1,26 +1,18 @@
 <!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Session Sync</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Session Sync</title>
 <style>
-body{width:330px;padding:14px;font:14px/1.55 system-ui,sans-serif;color:#202124}
-h3{margin:0 0 8px}p{margin:8px 0}.muted{color:#666;font-size:12px}
+body{width:390px;padding:14px;font:13px/1.5 system-ui,sans-serif;color:#202124}h3{margin:0 0 8px}p{margin:8px 0}.muted{color:#666;font-size:12px}
 input{box-sizing:border-box;width:100%;padding:9px;margin:5px 0 9px;border:1px solid #bbb;border-radius:6px}
-button{padding:9px 12px;border:0;border-radius:6px;background:#1769aa;color:white;cursor:pointer}
-button.secondary{background:#555}#status{white-space:pre-wrap;min-height:42px;background:#f3f5f7;padding:9px;border-radius:6px}
-#connect,#sync{width:100%}#sync{margin-top:8px}label{font-weight:600}
-</style>
-</head>
-<body>
+button{padding:9px 12px;border:0;border-radius:6px;background:#1769aa;color:white;cursor:pointer}button.secondary{background:#555}
+#status{white-space:pre-wrap;min-height:35px;background:#f3f5f7;padding:9px;border-radius:6px}#connect,#sync{width:100%}#sync{margin-top:8px}
+#trace{max-height:230px;overflow:auto;border:1px solid #ddd;border-radius:6px;padding:7px}.step{padding:4px 2px;border-bottom:1px solid #eee;overflow-wrap:anywhere}.SUCCESS{color:#137333}.FAILED{color:#b3261e;font-weight:600}.RUNNING{color:#8a5a00}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;background:#f7f7f7;padding:7px;border-radius:6px;font-size:11px}
+</style></head><body>
 <h3>Session Sync</h3>
-<p class="muted">PAT는 이 브라우저의 로컬 저장소에만 보관됩니다. 채팅이나 별도 서버로 전송하지 않습니다.</p>
-<label for="token">GitHub Fine-grained PAT</label>
-<input id="token" type="password" autocomplete="off" placeholder="github_pat_…">
-<button id="connect">GitHub 연결 및 권한 확인</button>
-<button id="sync" class="secondary">현재 세션 지금 동기화</button>
-<p id="status">연결 후 로그인 세션 변경을 자동 감지합니다.</p>
-<script src="popup.js"></script>
-</body>
-</html>
+<p class="muted">PAT와 세션 값은 화면에 노출하지 않습니다. 진단에는 저장소/쿠키 이름만 포함됩니다.</p>
+<label for="token">GitHub Fine-grained PAT (최초 1회)</label><input id="token" type="password" autocomplete="off" placeholder="이미 연결했다면 입력 불필요">
+<button id="connect">GitHub 연결 및 권한 확인</button><button id="sync" class="secondary">진단 실행 및 지금 동기화</button>
+<p id="status">상태 확인 중…</p><strong>단계별 처리 결과</strong><div id="trace"></div>
+<strong>저장소 진단 (값 미포함)</strong><pre id="diagnostics">동기화 실행 후 표시됩니다.</pre>
+<button id="copy" class="secondary">진단 결과 복사</button>
+<script src="popup.js"></script></body></html>
