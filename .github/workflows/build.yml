@@ -7,7 +7,7 @@ on:
       - '.github/workflows/build.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,3 +27,16 @@ jobs:
           path: extension/dist/
           if-no-files-found: error
           retention-days: 30
+      - name: Package public download
+        working-directory: extension
+        run: cd dist && zip -r ../session-sync-v2.0.1.zip .
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: extension
+        run: |
+          if gh release view v2.0.1 >/dev/null 2>&1; then
+            gh release upload v2.0.1 session-sync-v2.0.1.zip --clobber
+          else
+            gh release create v2.0.1 session-sync-v2.0.1.zip --title "Session Sync 2.0.1" --notes "Built Chromium extension. Extract the ZIP and load the dist folder in chrome://extensions."
+          fi
