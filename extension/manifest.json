@@ -3,7 +3,12 @@
   "name": "Session Sync",
   "version": "2.0.1",
   "description": "Synchronizes a signed-in browser session to a GitHub Actions secret.",
-  "permissions": ["cookies", "storage", "alarms"],
+  "permissions": [
+    "cookies",
+    "storage",
+    "alarms",
+    "activeTab"
+  ],
   "host_permissions": [
     "https://*.xn--b20bo9bgx6cnga.com/*",
     "https://api.github.com/*"
@@ -16,5 +21,16 @@
   },
   "action": {
     "default_popup": "popup.html"
-  }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.xn--b20bo9bgx6cnga.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
 }
