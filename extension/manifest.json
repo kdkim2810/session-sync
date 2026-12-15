@@ -1,36 +1,12 @@
 {
   "manifest_version": 3,
   "name": "Session Sync",
-  "version": "2.0.2",
-  "description": "Synchronizes a signed-in browser session to a GitHub Actions secret.",
-  "permissions": [
-    "cookies",
-    "storage",
-    "alarms",
-    "activeTab"
-  ],
-  "host_permissions": [
-    "https://*.xn--b20bo9bgx6cnga.com/*",
-    "https://api.github.com/*"
-  ],
-  "background": {
-    "service_worker": "background.js"
-  },
-  "content_security_policy": {
-    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
-  },
-  "action": {
-    "default_popup": "popup.html"
-  },
-  "content_scripts": [
-    {
-      "matches": [
-        "https://www.xn--b20bo9bgx6cnga.com/*"
-      ],
-      "js": [
-        "content.js"
-      ],
-      "run_at": "document_idle"
-    }
-  ]
+  "version": "2.1.0",
+  "description": "Synchronizes a signed-in browser session to a GitHub Actions secret with step-by-step diagnostics.",
+  "permissions": ["cookies", "storage", "alarms", "activeTab"],
+  "host_permissions": ["https://*.xn--b20bo9bgx6cnga.com/*", "https://api.github.com/*"],
+  "background": {"service_worker": "background.js"},
+  "content_security_policy": {"extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"},
+  "action": {"default_popup": "popup.html"},
+  "content_scripts": [{"matches":["https://www.xn--b20bo9bgx6cnga.com/*"],"js":["content.js"],"run_at":"document_idle"}]
 }
