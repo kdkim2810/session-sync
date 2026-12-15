@@ -38,5 +38,5 @@ jobs:
           if gh release view v2.0.1 >/dev/null 2>&1; then
             gh release upload v2.0.1 session-sync-v2.0.1.zip --clobber
           else
-            gh release create v2.0.1 session-sync-v2.0.1.zip --title "Session Sync 2.0.1" --notes "Built Chromium extension. Extract the ZIP and load the dist folder in chrome://extensions."
+            gh release create v2.0.1 session-sync-v2.0.1.zip --title "Session Sync 2.0.1" --notes "Extract the ZIP and load the extracted folder (the one containing manifest.json) from chrome://extensions or edge://extensions."
           fi
