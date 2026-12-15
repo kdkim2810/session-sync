@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Session Sync",
-  "version": "2.2.1",
-  "description": "Synchronizes a signed-in browser session to a GitHub Actions secret with page-visible Supabase cookie fallback and step-by-step diagnostics.",
+  "version": "2.2.2",
+  "description": "Synchronizes a signed-in browser session to a GitHub Actions secret with page-visible Supabase cookie fallback and GitHub-compatible Base64 ciphertext and step-by-step diagnostics.",
   "permissions": ["cookies", "storage", "alarms", "activeTab"],
   "host_permissions": ["https://*.xn--b20bo9bgx6cnga.com/*", "https://api.github.com/*"],
   "background": {"service_worker": "background.js"},
