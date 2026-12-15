@@ -18,7 +18,12 @@ const isAuthName = name =>
 
 function sessionFrom(cookies) {
   const found = cookies.filter(cookie => isAuthName(cookie.name));
-  if (!found.length) throw new Error("로그인 인증 쿠키를 찾지 못했습니다.");
+  if (!found.length) {
+    const names = cookies.filter(cookie => /auth|supabase|^sb-/i.test(cookie.name)).map(cookie => cookie.name);
+    throw new Error(names.length
+      ? "인증 쿠키 이름이 예상과 다릅니다. 감지된 이름: " + names.slice(0, 8).join(", ")
+      : "사이트 쿠키를 찾지 못했습니다. 사이트 권한 또는 쿠키 접근을 확인해야 합니다.");
+  }
 
   const whole = found.find(cookie => cookie.name === COOKIE);
   const chunks = found
