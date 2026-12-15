@@ -21,23 +21,24 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npm run build
+      - name: Verify packaged extension
+        run: |
+          test -f dist/manifest.json
+          test -f dist/background.js
+          test -f dist/content.js
+          test -f dist/popup.html
+          test -f dist/popup.js
+          node -e "const m=require('./dist/manifest.json'); if(m.version!=='2.1.0') process.exit(1); console.log('Manifest version:',m.version)"
       - uses: actions/upload-artifact@v4
         with:
-          name: session-sync-v2.0.2
+          name: session-sync-v2.1.0
           path: extension/dist/
           if-no-files-found: error
           retention-days: 30
       - name: Package public download
-        working-directory: extension
-        run: cd dist && zip -r ../session-sync-v2.0.2.zip .
+        run: cd dist && zip -r ../session-sync-v2.1.0.zip .
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        working-directory: extension
         run: |
-          if gh release view v2.0.2 >/dev/null 2>&1; then
-            gh release upload v2.0.2 session-sync-v2.0.2.zip --clobber
-          else
-            gh release create v2.0.2 session-sync-v2.0.2.zip --title "Session Sync 2.0.2" --notes "Extract the ZIP and load the extracted folder (the one containing manifest.json) from chrome://extensions or edge://extensions."
-          fi
-          gh release edit v2.0.2 --notes "Extract the ZIP and load the extracted folder (the one containing manifest.json) from chrome://extensions or edge://extensions."
+          gh release create v2.1.0 session-sync-v2.1.0.zip --title "Session Sync 2.1.0" --notes "Step-by-step diagnostics. Extract the ZIP and reload the existing unpacked extension folder to preserve its extension ID and local PAT storage."
