@@ -38,3 +38,7 @@ The **Copy diagnostics** action includes storage and cookie key names only. It n
 - Target Secret: `HAPPY_STORAGE_STATE_RAW`
 - No session data is sent to a third-party backend.
 - GitHub accepts the Secret update request with HTTP 204, but the Secret's encrypted value cannot be read back through the GitHub API. End-to-end automation should be verified by the next `inven-auto` workflow run.
+
+## Development
+
+Run from `extension/`: `npm ci`, `npm test`, `npm run build`. To release, set the same new version in `manifest.json`, `package.json` and `package-lock.json` (`npm version <x.y.z> --no-git-tag-version` updates the last two) and merge to `main`. An already published version is never replaced.
